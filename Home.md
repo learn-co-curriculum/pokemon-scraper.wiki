@@ -115,7 +115,7 @@ The alter_hp method is used to update the HP of a pokemon in the DB. This is use
   end
 ```
 
-DOUBLE BONUS
+### DOUBLE BONUS
 
 Build out more ActiveRecord methods for Pokemon - `where` returns an array of all the matching items, while `destroy` removes a single instance from the database. 
 

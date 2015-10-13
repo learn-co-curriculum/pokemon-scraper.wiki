@@ -4,11 +4,15 @@ Welcome to the pokemon-scraper wiki!
 
 ## Pokemon Scraper Lab Review
 
+* The purpose of the setup code is to get you to the important part of the lab which is SQL and Mapping your Class to the DB.
+* Focus on the Pokemon.rb file by creating the methods that save and find Pokemon in the DB.
 
 ### Setup Code
-Here is the setup code to help get you going.
+Here is the setup code to help get you going. 
 
 #### scraper.rb
+- This class scrapes the Pokemon page. This class should ONLY scrape. You should call methods on the Pokemon class to Save/Create each Pokemon.
+
 ``` ruby
 class Scraper
   attr_accessor :file, :parsed_file, :all_pokemon, :db
@@ -42,19 +46,22 @@ class Scraper
   end
 end
 ```
-### pokemon.rb
+#### pokemon.rb
+* This file holds the Pokemon class and Class Methods used to create and find Pokemon.
+** This is where we will link the Database to our model. The commented out code is what you should build with the students. Emphasize on Sanitizing the statements.
+
 ``` ruby
 class Pokemon
   attr_accessor :id, :name, :type, :hp, :db
 
-  def self.save(name, type, db)
-    db.execute("INSERT INTO pokemon (name, type) VALUES (?, ?)", name, type)
-  end
+# def self.save(name, type, db)
+#    db.execute("INSERT INTO pokemon (name, type) VALUES (?, ?)", name, type)
+# end
 
-  def self.find(id_num, db)
-    pokemon_info = db.execute("SELECT * FROM pokemon WHERE id=?", id_num).first
-    Pokemon.new(pokemon_info, db)
-  end
+# def self.find(id_num, db)
+#   pokemon_info = db.execute("SELECT * FROM pokemon WHERE id=?", id_num).first
+#   Pokemon.new(pokemon_info, db)
+# end
 
   def initialize(attr_array, db)
     @id, @name, @type, @hp = *attr_array
@@ -65,4 +72,37 @@ class Pokemon
   #   db.execute("UPDATE pokemon SET hp = ? WHERE id = ?", new_hp, id)
   # end
 end
+```
+#### schema_migration.sql
+- This file holds the SQL statement that creates the pokemon table.
+
+``` sql
+CREATE TABLE IF NOT EXISTS pokemon(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, type TEXT);
+```
+
+
+### Bonus Questions
+
+* First you must alter the table to add a HP column. 
+** Do this by creating a new sql file called alter_table_migration.sql
+
+```sql
+ALTER TABLE pokemon ADD hp integer NOT NULL DEFAULT(60);
+```
+
+The execute_create_hp_column method is used to execute the SQL statement inside of your .sql file
+#### sql_runner.rb
+``` ruby
+  def execute_create_hp_column
+    sql = File.read('db/alter_table_migration.sql')
+    execute_sql(sql)
+  end
+```
+
+The alter_hp method is used to update the HP of a pokemon in the DB. This is used when you battle Pokemon together.
+#### pokemon.rb
+```ruby
+  def alter_hp(new_hp)
+    db.execute("UPDATE pokemon SET hp = ? WHERE id = ?", new_hp, id)
+  end
 ```

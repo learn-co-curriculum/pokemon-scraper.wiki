@@ -121,6 +121,12 @@ Build out more ActiveRecord methods for Pokemon - `where` returns an array of al
 
 #### pokemon.rb
 ```ruby
+
+  def self.all(db)
+    pokemon = db.execute("SELECT * FROM posts")
+    pokemon.map {|pokemon_info| Pokemon.new(pokemon_info, db) }
+  end
+
   def self.where(type, db)
     sql = <<-SQL
     SELECT * FROM pokemon WHERE type = ?
